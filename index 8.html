@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CM NACC VRMS ระบบขอใช้รถยนต์ส่วนกลาง</title>
+<meta name="claude:search" content="ระบบภายในสำหรับขอใช้รถยนต์ส่วนกลาง จัดสรรรถและพนักงานขับรถ อนุมัติ ดูปฏิทิน และรายงานรายเดือน โทนน้ำตาล ทอง ขาว. Thai vehicle reservation management system (VRMS).">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Noto+Serif+Thai:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--br:#3b2416;--gd:#b38b3a;--bg:#f7f6f4;--sf:#fff;--tx:#2b1d13;--mu:#766a60;--ln:#e5dfd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#19120d;--sf:#241a13;--tx:#f3ece2;--mu:#b3a596;--ln:#43342a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#19120d;--sf:#241a13;--tx:#f3ece2;--mu:#b3a596;--ln:#43342a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Sarabun,Tahoma,sans-serif}
+h1,h2,h3{font-family:'Noto Serif Thai',serif;margin:0 0 .6em;line-height:1.4}h1{font-size:1.5rem}h2{font-size:1.1rem}
+#app{display:flex;min-height:100vh}
+nav{width:240px;flex:none;background:#3b2416;color:#fff;padding:16px 10px;border-right:4px solid var(--gd)}
+nav b{display:block;color:#e2c67f;font:600 1.15rem 'Noto Serif Thai',serif;padding:0 10px}
+nav small{display:block;padding:0 10px 14px;opacity:.8}
+nav button{display:flex;gap:10px;width:100%;background:0;border:0;color:#fff;text-align:left;padding:9px 10px;border-radius:6px}
+nav button.on{background:var(--gd);color:#21140b}
+nav i{font-style:normal;width:1.3em;text-align:center}
+.bd{margin-left:auto;background:#fff;color:#3b2416;border-radius:9px;padding:0 7px;font-size:.8rem}
+main{flex:1;min-width:0;padding:24px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.b{background:var(--br);color:#fff;border:1px solid var(--gd);border-radius:6px;padding:7px 14px;margin:2px}
+.b.g{background:var(--gd);color:#21140b}.b.o{background:var(--sf);color:var(--tx)}.b:disabled{opacity:.5}
+input,select,textarea{width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:7px 9px}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+label{display:block;font-size:.9rem;color:var(--mu)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:16px}
+.stat{border-top:4px solid var(--gd);margin:0}.stat strong{display:block;font-size:2rem;line-height:1.2}
+.wide{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+.s{display:inline-block;border:1px solid;border-radius:20px;padding:0 9px;white-space:nowrap;font-size:.85rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(86px,1fr));gap:3px}
+.cal>div{min-height:82px;border:1px solid var(--ln);background:var(--sf);border-radius:5px;padding:4px;font-size:.8rem}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--gd);background:var(--bg);margin-top:3px;padding:2px 4px}
+dialog{background:var(--sf);color:var(--tx);border:2px solid var(--gd);border-radius:12px;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:#0009}
+#toast{position:fixed;bottom:0;right:0;left:0;margin:auto;width:fit-content;max-width:92vw;background:#3b2416;color:#fff;border:1px solid var(--gd);border-radius:8px;padding:9px 16px calc(9px + env(safe-area-inset-bottom,0px));z-index:9}
+#toast:empty{display:none}
+.login{margin:8vh auto;width:min(420px,92vw);border-top:6px solid var(--gd);align-self:flex-start}
+@media(max-width:760px){#app{display:block}nav{width:auto;display:flex;overflow-x:auto;padding:6px;border:0;border-bottom:3px solid var(--gd)}nav b,nav small{display:none}nav button{width:auto;white-space:nowrap}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="app"><main>กำลังเชื่อมต่อฐานข้อมูล…</main></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// วางค่าจาก Firebase Console > Project settings > Your apps
+const CONFIG={apiKey:"AIzaSyBs22yOpCN0vky4B71igFNQdvXHXDq8y7E",authDomain:"cm-nacc-vrms-1.firebaseapp.com",projectId:"cm-nacc-vrms-1",appId:"1:983792342682:web:9258d9652bfac0147d7123"};
+</script>
+<script>
+const $=s=>document.querySelector(s),
+esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+copy=o=>JSON.parse(JSON.stringify(o||{})),
+now=()=>new Date().toISOString(),
+dt=d=>d?new Date(d+'T00:00').toLocaleDateString('th-TH',{dateStyle:'medium'}):'',
+ts=d=>new Date(d).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}),
+today=()=>new Date().toLocaleDateString('sv');
+const W='รอตรวจสอบ',P='รออนุมัติ',A='อนุมัติแล้ว – รอจัดสรร',OK='ยืนยันการจอง',NO='ไม่อนุมัติ',X='ยกเลิก';
+const COL={[W]:'#c07a12',[P]:'#8a63c9',[A]:'#2d7fb8',[OK]:'#2f8f4e',[NO]:'#c0463b',[X]:'#888'};
+const RN={staff:'เจ้าหน้าที่',admin:'ฝ่ายอำนวยการ',director:'ผู้อำนวยการ',driver:'พนักงานขับรถ'};
+let db,dl,uid,boss,page='dash',D={req:{},flow:{},jobs:{},people:{},roles:{},cars:{},drv:{}},entered=false,month=today().slice(0,7),F={q:'',d:'',s:'',dep:''},last=null;
+
+const role=()=>{const r=D.roles[uid]?.role;return boss?(r==='director'?'director':'admin'):(r==='driver'?'driver':'staff')};
+const me=()=>D.people[uid];
+const list=k=>Object.entries(D[k]).map(([id,v])=>({id,...v}));
+function reqs(){const o=[];for(const u in D.req)for(const[id,r]of Object.entries(D.req[u].items||{})){const f=D.flow[u]?.items?.[id]||{};o.push({...f,...r,uid:u,id,st:r.cancel?X:f.st||W})}return o.sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start))}
+const clash=(a,key,val)=>reqs().find(r=>r.id!==a.id&&[P,A,OK].includes(r.st)&&r[key]===val&&r.date===a.date&&r.start<a.end&&a.start<r.end);
+const running=r=>r.st===OK&&D.jobs[D.drv[r.drv]?.uid]?.prog?.[r.id]?.s==='กำลังเดินทาง';
+const carName=id=>D.cars[id]?.plate||'-', drvName=id=>D.drv[id]?.name||'-';
+const pill=s=>`<span class="s" style="color:${COL[s]}">${s}</span>`;
+let tm;const toast=m=>{$('#toast').textContent=m;clearTimeout(tm);tm=setTimeout(()=>$('#toast').textContent='',4500)};
+async function run(fn,msg){try{await fn();msg&&toast(msg);return true}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e.code||'ตรวจสอบสิทธิ์การแชร์'));return false}}
+async function put(path,fn){const s=await db.doc(path).get(),o=copy(s.exists?s.data():{});fn(o);await db.doc(path).set(o)}
+
+function modal(html,onOk,okText){const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}<p>${onOk?`<button type="button" class="b g" id="ok">${okText||'บันทึก'}</button>`:''}<button class="b o">ปิด</button></p></form>`;d.open||d.showModal();
+ if(onOk)$('#ok').onclick=async()=>{const f=d.querySelector('form');if(!f.reportValidity())return;$('#ok').disabled=true;if(await onOk(Object.fromEntries(new FormData(f)))!==false){d.close();render(true)}else if($('#ok'))$('#ok').disabled=false}}
+const field=([n,l,t,opt],v)=>`<label>${l}${Array.isArray(t)?`<select name="${n}">${t.map(([a,b])=>`<option value="${esc(a)}"${a==v?' selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input name="${n}" type="${t||'text'}" value="${esc(v)}"${opt?'':' required'}>`}</label>`;
+const table=(h,rows,empty)=>rows.length?`<div class="wide"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`:`<p>${empty}</p>`;
+const reqTable=rs=>table(['เลขที่ / ผู้ขอ','วันเวลา','ปลายทาง','สถานะ',''],rs.map(r=>`<tr><td>${esc(r.no)}<br>${esc(r.name)} · ${esc(r.dept)}</td><td>${dt(r.date)}<br>${esc(r.start)}–${esc(r.end)}</td><td>${esc(r.dest)}</td><td>${pill(r.st)}</td><td><button class="b o" data-open="${esc(r.uid)}|${esc(r.id)}">รายละเอียด</button></td></tr>`),'ยังไม่มีรายการ');
+
+function detail(key){const[u,id]=key.split('|'),r=reqs().find(x=>x.uid===u&&x.id===id);if(!r)return;const ro=role();
+ const row=(a,b)=>`<tr><th>${a}</th><td>${b}</td></tr>`;
+ let h=`<h2>${esc(r.no)} ${pill(r.st)}</h2><table>${row('ผู้ขอ',esc(r.name)+' · '+esc(r.dept))}${row('วันเวลา',dt(r.date)+' '+esc(r.start)+'–'+esc(r.end))}${row('ปลายทาง',esc(r.dest))}${row('วัตถุประสงค์',esc(r.purpose))}${row('ผู้โดยสาร',esc(r.pax)+' คน')}${row('หมายเหตุ',esc(r.note||'-'))}${row('รถ / คนขับ',esc(carName(r.car))+' / '+esc(drvName(r.drv)))}${r.reason?row('เหตุผลที่ไม่อนุมัติ',esc(r.reason)):''}</table><h3>ประวัติสถานะ</h3><ul><li>${ts(r.at)} ${esc(r.name)}: ส่งคำขอ (${W})</li>${(r.hist||[]).map(x=>`<li>${ts(x.t)} ${esc(x.by)}: ${esc(x.s)} ${esc(x.n||'')}</li>`).join('')}${r.cancel?`<li>${ts(r.cancel)} ${esc(r.name)}: ยกเลิกคำขอ</li>`:''}</ul>`;
+ const assign=ro==='admin'&&(r.st===W||r.st===A),decide=ro==='director'&&r.st===P;
+ if(assign){const opts=(k,key,label,bad)=>[['','ยังไม่จัดสรร'],...list(k).map(x=>[x.id,x[label]+(bad(x)?' (งดใช้/ลา)':clash(r,key,x.id)?' (ไม่ว่าง)':'')])];
+  h+=field(['car','รถยนต์',opts('cars','car','plate',x=>x.off==='1')],r.car)+field(['drv','พนักงานขับรถ',opts('drv','drv','name',x=>x.off==='1')],r.drv)}
+ if(decide)h+=`<label>เหตุผล (บังคับเมื่อไม่อนุมัติ)<textarea name="reason"></textarea></label><button type="button" class="b o" id="rej">ไม่อนุมัติ</button>`;
+ if(u===uid&&[W,P,A].includes(r.st))h+=`<button type="button" class="b o" id="can">ยกเลิกคำขอของฉัน</button>`;
+ if(ro==='admin'&&(u!==uid||r.st===OK)&&[W,P,A,OK].includes(r.st))h+=`<button type="button" class="b o" id="acan">ยกเลิกรายการ</button>`;
+ modal(h,assign?v=>act(r,'assign',v):decide?v=>act(r,'ok',v):null,assign?(r.st===W?'เสนอผู้อำนวยการ':'ยืนยันการจัดสรร'):'อนุมัติ');
+ const bind=(i,fn)=>$('#'+i)&&($('#'+i).onclick=async()=>{if(await fn()!==false){$('#dlg').close();render(true)}});
+ bind('rej',()=>{const reason=$('[name=reason]').value.trim();if(!reason){toast('กรุณาระบุเหตุผล');return false}return act(r,'no',{reason})});
+ let armed;bind('can',()=>{if(!armed){armed=1;$('#can').textContent='กดอีกครั้งเพื่อยืนยันการยกเลิก';return false}return run(()=>put('req/'+uid,o=>o.items[id].cancel=now()),'ยกเลิกคำขอแล้ว')});
+ bind('acan',()=>act(r,'cancel',{}))}
+
+async function act(r,kind,v){
+ let{car=r.car||'',drv=r.drv||''}=v,st,note='';
+ if(kind==='assign'||kind==='ok'){
+  for(const[k,id,col,word]of[['car',car,'cars','รถยนต์'],['drv',drv,'drv','พนักงานขับรถ']]){if(!id)continue;const item=D[col][id];
+   if(!item||item.off==='1'){toast(word+'ไม่พร้อมใช้งาน');return false}
+   const c=clash(r,k,id);if(c){toast(word+'ไม่ว่าง ทับกับคำขอ '+c.no+' ยังไม่ยืนยันการจอง');return false}}
+  if(car&&+r.pax>+D.cars[car].seats){toast('จำนวนผู้โดยสารเกินที่นั่งของรถ');return false}}
+ if(kind==='assign'){st=r.st===W?P:(car&&drv?OK:A);if(r.st===A&&st===A){toast('กรุณาเลือกทั้งรถและคนขับ');return false}}
+ if(kind==='ok')st=car&&drv?OK:A;
+ if(kind==='no'){st=NO;note=v.reason}
+ if(kind==='cancel')st=X;
+ return run(async()=>{
+  await put('flow/'+r.uid,o=>{o.items=o.items||{};const f=o.items[r.id]||{};Object.assign(f,{st,car,drv},kind==='no'?{reason:note}:{});f.hist=[...(f.hist||[]),{t:now(),by:me().name+' ('+RN[role()]+')',s:kind==='ok'?'อนุมัติ → '+st:st,n:note}];o.items[r.id]=f});
+  const du=D.drv[drv]?.uid;
+  if(du&&(st===OK||st===X))await put('jobs/'+du,o=>{o.items=o.items||{};if(st===X)delete o.items[r.id];else o.items[r.id]={no:r.no,date:r.date,start:r.start,end:r.end,dest:r.dest,purpose:r.purpose,name:r.name,pax:r.pax,car:carName(car)}})
+ },'บันทึกสถานะ: '+st)}
+
+const PAGES={dash:['⌂','ภาพรวม'],form:['✎','ขอใช้รถ'],list:['☰','รายการคำขอ'],cal:['▦','ปฏิทินการใช้รถ'],jobs:['➤','ภารกิจของฉัน'],approve:['✔','พิจารณาอนุมัติ'],cars:['▣','รถยนต์ส่วนกลาง'],drivers:['☺','พนักงานขับรถ'],users:['♟','ผู้ใช้งาน'],report:['▤','ประวัติและรายงาน']};
+const allow=()=>({staff:['dash','form','list','cal','report'],admin:['dash','form','list','cal','cars','drivers','users','report'],director:['dash','approve','list','cal','report'],driver:['dash','jobs','form','list','cal']}[role()]);
+const inbox=()=>{const ro=role();return reqs().filter(r=>ro==='admin'?r.st===W||r.st===A:ro==='director'?r.st===P:[OK,NO,A].includes(r.st)&&r.date>=today())};
+
+const V={
+dash(){const a=reqs(),n=s=>a.filter(r=>r.st===s).length;
+ return `<div class="grid">${[['คำขอทั้งหมด',a.length],['รอตรวจสอบ',n(W)],['รออนุมัติ',n(P)],['อนุมัติ/ยืนยันแล้ว',n(OK)+n(A)],['รอจัดสรร',n(A)],['กำลังใช้รถ',a.filter(running).length]].map(([l,v])=>`<div class="card stat">${l}<strong>${v}</strong></div>`).join('')}</div><div class="card"><h2>${role()==='admin'?'คำขอที่ต้องดำเนินการ':role()==='director'?'คำขอรออนุมัติ':'ผลการพิจารณาของคุณ'}</h2>${reqTable(inbox())}</div>`},
+form(){return `<form class="card" id="nf"><p>เลขที่คำขอจะสร้างอัตโนมัติ และคำขอยังไม่ถือเป็นการจองจนกว่าผู้อำนวยการอนุมัติ</p><div class="grid">${[['name','ชื่อผู้ขอ'],['dept','ฝ่าย/กลุ่มงาน'],['date','วันที่ขอใช้รถ','date'],['start','เวลาออกเดินทาง','time'],['end','เวลากลับโดยประมาณ','time'],['dest','สถานที่ปลายทาง'],['purpose','วัตถุประสงค์'],['pax','จำนวนผู้โดยสาร','number']].map(f=>field(f,me()[f[0]]||'')).join('')}</div><label>หมายเหตุ<textarea name="note"></textarea></label><p><button class="b g">ส่งคำขอ</button></p></form>`},
+list(){const deps=[...new Set(reqs().map(r=>r.dept))];return `<div class="card"><div class="grid">${field(['q','ค้นหา','search',1],F.q)}${field(['d','วันที่','date',1],F.d)}${field(['s','สถานะ',[['','ทั้งหมด'],...Object.keys(COL).map(x=>[x,x])]],F.s)}${field(['dep','ฝ่าย',[['','ทั้งหมด'],...deps.map(x=>[x,x])]],F.dep)}</div><div id="res">${results()}</div></div>`},
+cal(){const[y,m]=month.split('-').map(Number),a=reqs().filter(r=>[P,A,OK].includes(r.st));let c=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(new Date(y,m-1,1).getDay());
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){const d=month+'-'+String(i).padStart(2,'0');c+=`<div>${i}${a.filter(r=>r.date===d).map(r=>`<button class="ev" data-open="${esc(r.uid)}|${esc(r.id)}" style="border-color:${COL[r.st]}">${esc(r.start)} ${esc(r.car?carName(r.car):r.dest)}</button>`).join('')}</div>`}
+ return `<div class="card"><label>เดือน<input type="month" id="mon" value="${month}"></label><p>${[P,A,OK].map(pill).join(' ')}${role()==='admin'||role()==='director'?'':' แสดงเฉพาะคำขอของคุณ'}</p><div class="wide"><div class="cal">${c}</div></div></div>`},
+approve(){return `<div class="card">${reqTable(reqs().filter(r=>r.st===P))}</div>`},
+jobs(){const j=D.jobs[uid]||{};return `<div class="card">${table(['วันเวลา','ภารกิจ','รถ','สถานะงาน'],Object.entries(j.items||{}).sort((a,b)=>b[1].date.localeCompare(a[1].date)).map(([id,x])=>`<tr><td>${dt(x.date)}<br>${esc(x.start)}–${esc(x.end)}</td><td>${esc(x.dest)}<br>${esc(x.purpose)}<br>${esc(x.name)} (${esc(x.pax)} คน)</td><td>${esc(x.car)}</td><td><select data-job="${esc(id)}">${['มอบหมายแล้ว','รับทราบ','กำลังเดินทาง','เสร็จสิ้น'].map(s=>`<option${(j.prog?.[id]?.s)===s?' selected':''}>${s}</option>`).join('')}</select></td></tr>`),'ยังไม่มีภารกิจ (ฝ่ายอำนวยการต้องผูกบัญชีของคุณกับรายชื่อพนักงานขับรถก่อน)')}</div>`},
+cars(){return manage('cars',['ทะเบียนรถ','ยี่ห้อ/รุ่น','ที่นั่ง','สถานะ'],x=>[x.plate,x.model,x.seats,x.off==='1'?'งดใช้':'พร้อมใช้'])},
+drivers(){return manage('drv',['ชื่อ','โทรศัพท์','บัญชีผู้ใช้','สถานะ'],x=>[x.name,x.phone,D.people[x.uid]?.name||'ยังไม่ผูก',x.off==='1'?'ลา/งด':'พร้อม'])},
+users(){return `<div class="card"><p>ผู้ใช้จะปรากฏที่นี่หลังเข้าสู่ระบบครั้งแรก บัญชีใหม่จะใช้งานได้หลังฝ่ายอำนวยการกำหนดบทบาท</p>${table(['ชื่อ','ฝ่าย','บทบาท',''],list('people').map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.dept)}</td><td>${RN[D.roles[p.id]?.role]||'ยังไม่กำหนด'}</td><td><button class="b o" data-edit="people|${esc(p.id)}">แก้ไข</button></td></tr>`),'ยังไม่มีผู้ใช้')}</div>`},
+report(){const a=reqs().filter(r=>r.date?.startsWith(month)),done=a.filter(r=>r.st===OK);
+ const sum=(t,f)=>{const o={};done.forEach(r=>o[f(r)]=(o[f(r)]||0)+1);return `<div class="card"><h2>${t}</h2>${table(['รายการ','จำนวนครั้ง'],Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`),'ไม่มีข้อมูล')}</div>`};
+ return `<label>เดือนรายงาน<input type="month" id="mon" value="${month}"></label><p>คำขอ ${a.length} รายการ · ยืนยัน ${done.length} · ไม่อนุมัติ ${a.filter(r=>r.st===NO).length} · ยกเลิก ${a.filter(r=>r.st===X).length} ${dl?'<button class="b g" id="csv">ดาวน์โหลด CSV</button>':''}</p><div class="grid">${sum('การใช้รถตามฝ่าย',r=>r.dept)}${sum('การใช้รถตามคัน',r=>carName(r.car))}${sum('ภารกิจตามคนขับ',r=>drvName(r.drv))}</div><div class="card"><h2>ประวัติการจอง</h2>${reqTable(a)}</div>`}
+};
+const manage=(k,h,f)=>`<div class="card"><button class="b g" data-edit="${k}|">เพิ่มข้อมูล</button>${table([...h,''],list(k).map(x=>`<tr>${f(x).map(v=>`<td>${esc(v)}</td>`).join('')}<td><button class="b o" data-edit="${k}|${esc(x.id)}">แก้ไข</button></td></tr>`),'ยังไม่มีข้อมูล กด “เพิ่มข้อมูล” เพื่อบันทึกข้อมูลจริง')}</div>`;
+const results=()=>reqTable(reqs().filter(r=>(!F.d||r.date===F.d)&&(!F.s||r.st===F.s)&&(!F.dep||r.dept===F.dep)&&`${r.no} ${r.name} ${r.dest}`.includes(F.q)));
+
+function edit(k,id){const v=D[k][id]||{},off=['off','สถานะ',[['0','พร้อมใช้งาน'],['1','งดใช้งาน']]];
+ const F_={cars:[['plate','ทะเบียนรถ'],['model','ยี่ห้อ/รุ่น'],['seats','จำนวนที่นั่งผู้โดยสาร','number'],off],drv:[['name','ชื่อ-สกุล'],['phone','โทรศัพท์','tel',1],['uid','บัญชีผู้ใช้ของคนขับ',[['','ยังไม่ผูก'],...list('people').map(p=>[p.id,p.name])]],off],people:[['name','ชื่อ-สกุล'],['dept','ฝ่าย/กลุ่มงาน'],['role','บทบาท',Object.entries(RN)]]}[k];
+ modal('<h2>'+(id?'แก้ไขข้อมูล':'เพิ่มข้อมูล')+'</h2>'+F_.map(f=>field(f,f[0]==='role'?D.roles[id]?.role||'staff':v[f[0]])).join(''),o=>run(async()=>{const{role:ro,...d}=o;if(ro){await db.doc('roles/'+id).set({role:ro})}await db.doc(k+'/'+(id||Date.now().toString(36))).set(d)},'บันทึกแล้ว'))}
+
+function render(force){if(!entered)return;
+ if(!allow().includes(page))page='dash';
+ const count=inbox().length;if(last!==null&&count>last)toast(boss?'มีคำขอใหม่รอดำเนินการ':'มีผลการพิจารณาใหม่');last=count;
+ const badge=k=>(k==='dash'&&count)?`<span class="bd">${count}</span>`:'';
+ const nav=`<nav><b>CM NACC VRMS</b><small>${esc(me().name)}<br>${RN[role()]}</small>${allow().map(k=>`<button data-page="${k}" class="${k===page?'on':''}"><i>${PAGES[k][0]}</i>${PAGES[k][1]}${badge(k)}</button>`).join('')}<button id="out"><i>⎋</i>ออกจากระบบ</button></nav>`;
+ // keep half-typed input on the form and search pages
+ if(!force&&page==='form'&&$('#nf'))return;
+ if(!force&&page==='list'&&$('#res')){$('#res').innerHTML=results();return}
+ $('#app').innerHTML=nav+`<main><h1>${PAGES[page][1]}</h1>${V[page]()}</main>`;
+ if($('#nf'))$('#nf').onsubmit=submit}
+
+async function submit(e){e.preventDefault();const f=e.target,o=Object.fromEntries(new FormData(f));
+ if(o.end<=o.start)return toast('เวลากลับต้องหลังเวลาออกเดินทาง');
+ if(o.date<today())return toast('ไม่สามารถขอใช้รถย้อนหลัง');
+ if(+o.pax<1)return toast('จำนวนผู้โดยสารต้องอย่างน้อย 1 คน');
+ const btn=f.querySelector('button');btn.disabled=true;
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ o.no='CM-'+o.date.replace(/-/g,'')+'-'+id.slice(-5).toUpperCase();o.at=now();
+ if(await run(()=>put('req/'+uid,d=>{d.items=d.items||{};d.items[id]=o}),'ส่งคำขอ '+o.no+' แล้ว สถานะ: รอตรวจสอบ (ยังไม่ยืนยันการจอง)')){page='list';render(true)}else btn.disabled=false}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-page],[data-open],[data-edit],#csv');if(!t)return;
+ if(t.dataset.page){page=t.dataset.page;render(true)}
+ else if(t.dataset.open)detail(t.dataset.open);
+ else if(t.dataset.edit)edit(...t.dataset.edit.split('|'));
+ else{const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[['เลขที่','ผู้ขอ','ฝ่าย','วันที่','ออก','กลับ','ปลายทาง','สถานะ','รถ','คนขับ'],...reqs().filter(r=>r.date.startsWith(month)).map(r=>[r.no,r.name,r.dept,r.date,r.start,r.end,r.dest,r.st,carName(r.car),drvName(r.drv)])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='vrms-'+month+'.csv';a.click()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='mon'&&t.value){month=t.value;render(true)}
+ else if(t.dataset.job)run(()=>put('jobs/'+uid,o=>{o.prog=o.prog||{};o.prog[t.dataset.job]={s:t.value,t:now()}}),'บันทึกสถานะงานแล้ว');
+ else if(page==='list'&&t.name in F&&!t.closest('dialog')){F[t.name]=t.value;$('#res').innerHTML=results()}});
+document.addEventListener('input',e=>{if(e.target.name==='q'&&page==='list'){F.q=e.target.value;$('#res').innerHTML=results()}});
+
+const screen=h=>$('#app').innerHTML=`<div class="card login"><h1>CM NACC – VRMS</h1><p>ระบบขอใช้รถยนต์ส่วนกลาง สำนักงาน ป.ป.ช. ประจำจังหวัดเชียงใหม่</p>${h}</div>`;
+const outBtn='<p><button class="b o" id="out">ออกจากระบบ</button></p>';
+document.addEventListener('click',e=>{if(e.target.closest('#out'))firebase.auth().signOut().then(()=>location.reload())});
+const ERR={'auth/email-already-in-use':'อีเมลนี้สมัครแล้ว','auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/weak-password':'รหัสผ่านต้องยาวอย่างน้อย 6 ตัว','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง'};
+const fail=e=>toast(ERR[e.code]||'ทำรายการไม่สำเร็จ: '+(e.code||e.message));
+function authScreen(au){screen(`<form id="af">${field(['email','อีเมล','email'],'')}${field(['pw','รหัสผ่าน','password'],'')}<p><button class="b g" value="in">เข้าสู่ระบบ</button><button class="b" value="up">สมัครบัญชีใหม่</button></p><button type="button" class="b o" id="fg">ลืมรหัสผ่าน</button></form>`);
+ $('#af').onsubmit=async e=>{e.preventDefault();const f=e.target,em=f.email.value.trim(),pw=f.pw.value;try{if(e.submitter?.value==='up'){const c=await au.createUserWithEmailAndPassword(em,pw);await c.user.sendEmailVerification()}else await au.signInWithEmailAndPassword(em,pw)}catch(x){fail(x)}};
+ $('#fg').onclick=()=>au.sendPasswordResetEmail($('#af').email.value.trim()).then(()=>toast('ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว')).catch(fail)}
+function profile(){screen(`<form id="pf">${field(['name','ชื่อ-สกุล'],'')}${field(['dept','ฝ่าย/กลุ่มงาน'],'')}<p><button class="b g">บันทึก</button></p></form>${outBtn}`);
+ $('#pf').onsubmit=async e=>{e.preventDefault();if(await run(()=>db.doc('people/'+uid).set(Object.fromEntries(new FormData(e.target)))))location.reload()}}
+async function start(user){
+ if(!user.emailVerified)return screen(`<p>กรุณากดลิงก์ยืนยันที่ส่งไปยัง ${esc(user.email)} (ตรวจกล่องจดหมายขยะด้วย) แล้วกดปุ่มด้านล่าง</p><button class="b g" onclick="location.reload()">ยืนยันแล้ว</button>${outBtn}`);
+ await user.getIdToken(true);uid=user.uid;
+ const p=await db.doc('people/'+uid).get();if(!p.exists)return profile();D.people[uid]=p.data();
+ const r=await db.doc('roles/'+uid).get();if(!r.exists)return screen(`<p>บัญชีของคุณรอฝ่ายอำนวยการอนุมัติ</p><small>รหัสผู้ใช้: ${esc(uid)}</small>${outBtn}`);
+ boss=['admin','director'].includes(r.data().role);
+ const waits=[],watch=(ref,apply)=>waits.push(new Promise(done=>ref.onSnapshot(s=>{apply(s);done();render()},()=>{toast('อ่านข้อมูลบางส่วนไม่ได้');done()})));
+ const all=k=>watch(db.collection(k),s=>D[k]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));
+ const own=k=>watch(db.doc(k+'/'+uid),s=>{if(s.exists)D[k][uid]=s.data();else delete D[k][uid]});
+ all('cars');all('drv');
+ if(boss)['req','flow','jobs','people','roles'].forEach(all);else['req','flow','jobs','people','roles'].forEach(own);
+ await Promise.all(waits);entered=true;render(true)}
+if(!CONFIG.apiKey)screen('<p>ยังไม่ได้ตั้งค่า Firebase กรุณาใส่ค่าใน CONFIG ของไฟล์นี้</p>');
+else{firebase.initializeApp(CONFIG);db=firebase.firestore();const au=firebase.auth();au.languageCode='th';au.onAuthStateChanged(u=>u?start(u).catch(fail):authScreen(au))}
+</script>
+</body>
+</html>
